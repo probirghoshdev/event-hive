@@ -33,3 +33,19 @@ CREATE TABLE events (
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+
+-- create bookings table
+
+CREATE TABLE bookings (
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    event_id INTEGER NOT NULL REFERENCES events (id),
+    attendee_id INTEGER NOT NULL REFERENCES users (id),
+    tickets_booked INTEGER NOT NULL CHECK (tickets_booked >= 1),
+    total_price NUMERIC(10, 2) NOT NULL CHECK (total_price >= 0),
+    status VARCHAR(20) NOT NULL DEFAULT 'confirmed' CHECK (
+        status IN ('confirmed', 'cancelled')
+    ),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
