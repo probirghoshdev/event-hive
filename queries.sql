@@ -127,3 +127,43 @@ WHERE
             b.event_id = e.id
     )
 ORDER BY e.id ASC;
+
+
+-- Query 3
+-- Tech events with at least one available seat that start on or after
+-- 1 February 2027, 09:00 Dhaka time (UTC+06). Fixed cutoff, inclusive.
+-- Sorted by start time, then event ID.
+SELECT
+    e.id AS event_id,
+    e.title AS title,
+    e.available_seats AS available_seats,
+    e.price AS price
+FROM events AS e
+WHERE
+    e.category = 'tech'
+    AND e.available_seats > 0
+    AND e.date >= TIMESTAMPTZ '2027-02-01 09:00:00+06'
+ORDER BY e.date ASC, e.id ASC;
+
+-- Query 4
+-- Events with more than two confirmed bookings, with confirmed booking count,
+-- tickets sold, and revenue from confirmed bookings only.
+-- WHERE removes cancelled bookings before grouping; HAVING keeps groups with
+-- more than two confirmed bookings. Grouping by event ID keeps same-title events
+-- separate. Highest revenue first; ties broken by smaller event ID.
+SELECT
+    e.id AS event_id,
+    e.title AS title,
+    COUNT(b.id) AS confirmed_bookings,
+    SUM(b.tickets_booked) AS tickets_sold,
+    SUM(b.total_price) AS revenue
+FROM events AS e
+    INNER JOIN bookings AS b ON b.event_id = e.id
+WHERE
+    b.status = 'confirmed'
+GROUP BY
+    e.id,
+    e.title
+HAVING
+    COUNT(b.id) > 2
+ORDER BY revenue DESC, e.id ASC;
