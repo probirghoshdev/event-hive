@@ -93,3 +93,37 @@ VALUES
   (13, 107, 3, 2, 1200.00, 'confirmed'),
   (14, 107, 5, 2, 1200.00, 'confirmed'),
   (15, 107, 1, 1, 600.00, 'confirmed');
+
+
+-- Query 1
+-- Booking history: every booking with the attendee's name and the event's title,
+-- including cancelled bookings. INNER JOIN across all three tables, booking ID ascending.
+SELECT
+    b.id AS booking_id,
+    u.name AS attendee_name,
+    e.id AS event_id,
+    e.title AS event_title,
+    b.tickets_booked AS tickets_booked,
+    b.total_price AS total_price,
+    b.status AS status
+FROM
+    bookings AS b
+    INNER JOIN users AS u ON u.id = b.attendee_id
+    INNER JOIN events AS e ON e.id = b.event_id
+ORDER BY b.id ASC;
+
+
+-- Query 2
+-- Events that have never received a booking (no booking row at all).
+-- An event with only cancelled bookings still has booking history, so NOT EXISTS
+-- excludes it. Ascending event ID.
+SELECT e.id AS event_id, e.title AS title, e.category AS category
+FROM events AS e
+WHERE
+    NOT EXISTS (
+        SELECT 1
+        FROM bookings AS b
+        WHERE
+            b.event_id = e.id
+    )
+ORDER BY e.id ASC;
